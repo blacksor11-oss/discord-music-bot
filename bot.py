@@ -15,8 +15,16 @@ from dotenv import load_dotenv
 import yt_dlp
 
 # ================== CONFIG ==================
-load_dotenv()
+
+# Cargar .env SOLO si existe (para entorno local)
+if os.path.exists(".env"):
+    load_dotenv()
+
 TOKEN = os.getenv("DISCORD_TOKEN")
+
+if not TOKEN:
+    raise RuntimeError("❌ DISCORD_TOKEN no encontrado en variables de entorno.")
+
 AUTO_DELETE_SECONDS = 10
 AUTO_DISCONNECT_SECONDS = 30
 
