@@ -1,7 +1,3 @@
-# ================== DEPENDENCIAS ==================
-# pip install -U discord.py python-dotenv yt-dlp PyNaCl
-# ==================================================
-
 import os
 import asyncio
 import random
@@ -16,14 +12,18 @@ import yt_dlp
 
 # ================== CONFIG ==================
 
-# Cargar .env SOLO si existe (para entorno local)
+# 🔥 Cargar .env SOLO si existe (para entorno local)
 if os.path.exists(".env"):
     load_dotenv()
 
-TOKEN = os.getenv("DISCORD_TOKEN")
+# 🔥 Leer variable correctamente desde entorno (Railway compatible)
+TOKEN = os.environ.get("DISCORD_TOKEN")
 
 if not TOKEN:
-    raise RuntimeError("❌ DISCORD_TOKEN no encontrado en variables de entorno.")
+    print("⚠️ ADVERTENCIA: DISCORD_TOKEN no encontrado en variables de entorno.")
+    print("⚠️ Verifica Variables de Servicio en Railway.")
+else:
+    print("✅ DISCORD_TOKEN detectado correctamente.")
 
 AUTO_DELETE_SECONDS = 10
 AUTO_DISCONNECT_SECONDS = 30
@@ -32,7 +32,7 @@ logging.basicConfig(level=logging.INFO)
 discord.utils.setup_logging(level=logging.ERROR)
 
 # ================== FFMPEG ==================
-FFMPEG_EXECUTABLE = os.getenv("FFMPEG_PATH", "ffmpeg")
+FFMPEG_EXECUTABLE = os.environ.get("FFMPEG_PATH", "ffmpeg")
 FFMPEG_OPTS = {
     "before_options": "-reconnect 1 -reconnect_streamed 1 -reconnect_delay_max 5",
     "options": "-vn"
@@ -102,7 +102,6 @@ async def auto_disconnect_check(guild_id):
     if not voice or not voice.channel:
         return
 
-    # Solo el bot en el canal
     members = [m for m in voice.channel.members if not m.bot]
 
     if len(members) == 0:
@@ -130,7 +129,6 @@ async def full_cleanup(guild_id):
 
     reset_guild(guild_id)
 
-# Detectar cambios en canal de voz
 @bot.event
 async def on_voice_state_update(member, before, after):
     if member.bot:
@@ -379,4 +377,8 @@ async def on_ready():
     print(f"✅ Bot conectado como {bot.user}")
     await bot.tree.sync()
 
-bot.run(TOKEN)
+# 🔥 Ejecutar solo si hay TOKEN
+if TOKEN:
+    bot.run(TOKEN)
+else:
+    print("❌ No se puede iniciar el bot sin DISCORD_TOKEN.")
